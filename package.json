@@ -2,6 +2,7 @@
   "name": "repo-readiness",
   "version": "0.1.0",
   "description": "Score a code repository's agent-readiness maturity (L1-L5) by scanning its files: per-app pillar criteria, gated ladder, and a JSONL report store.",
+  "cube": { "family": "app" },
   "type": "module",
   "license": "Apache-2.0",
   "author": "Vlad Bordei <vlad@vollko.com>",
