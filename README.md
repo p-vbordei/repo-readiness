@@ -1,24 +1,21 @@
-# repo-readiness
+<p align="center">
+  <img src="docs/hero.svg" alt="repo-readiness — Agent readability benchmark and scoring metric dashboard." width="900">
+</p>
 
-Score a code repository's **agent-readiness maturity** by scanning its files.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-bf7d2a" alt="Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/language-TypeScript-37708f" alt="TypeScript">
+  <img src="https://img.shields.io/badge/status-active-4d8759" alt="Active">
+  <img src="https://img.shields.io/badge/platform-cube--platform-6a5a8c" alt="Cube Platform">
+</p>
 
-`repo-readiness` reads a repo as a tree of paths and asks, per app, a set of
-yes/no questions ("criteria") grouped onto a gated ladder from **L1 Functional**
-to **L5 Autonomous**. Lower levels ask *"can a human build and test this?"*;
-higher levels ask *"can an **agent** orient itself, find work, run it safely, and
-trust the result without a human in the loop?"*. The output is a level, a
-per-criterion breakdown with one-line rationales, and a short list of the
-highest-impact gaps to fix next.
+<p align="center"><i>Agent readability benchmark and scoring metric dashboard.</i></p>
 
-It is a building block of the **cube** AI-native-organization platform (operator
-tooling / maturity scorecard). It has no runtime dependencies and abstracts the
-filesystem, so it runs against in-memory fixtures or a real checkout.
+---
 
-## Install
+## Overview
 
-```sh
-bun install
-```
+Audit suite grading code repositories on AI readability (Levels L1 through L5) based on schema presence, mocks, and contract boundaries.
 
 ## Usage
 
@@ -50,54 +47,12 @@ store.save(report);
 store.list(); // every report ever saved, in insertion order
 ```
 
-## How scoring works
+## Part of the Cube Platform
 
-- **Apps.** An *app* is any directory that owns a build manifest (`package.json`,
-  `pyproject.toml`, `Cargo.toml`, `go.mod`, …). A single root manifest is one app;
-  manifests under subdirectories make it a monorepo with one app each. A repo with
-  no manifest is still scored as a single root app (it simply fails L1's
-  `build.manifest`).
-- **The gated ladder.** For each app, criteria are grouped by level. A level
-  counts only if at least **80%** of its checks pass. An app's level is the
-  highest rung it reached *without skipping* — the moment a rung falls below the
-  gate, climbing stops, even if a higher rung happens to pass.
-- **Repo level = the floor across its apps.** A repo is only as autonomous as its
-  weakest buildable unit.
-- **Action items** are the failing criteria on the first rung that blocked
-  progress, ranked lowest-blocking-level first and capped at three.
+This repository is a building block of the **Vollko cube platform** — a polyrepo architecture for building AI-native organizations. It links with sibling modules:
+- [`cube-spine`](../cube-spine) — canonical events & transcripts
+- [`cube-runtime`](../cube-runtime) — loop cognition runtime
+- [`cube-fabric`](../cube-fabric) — cross-process bus transport
 
-## The ladder
-
-| Level | Theme | Example criteria |
-|-------|-------|------------------|
-| **L1 Functional** | A human can build and run it | build manifest, README, `.gitignore` |
-| **L2 Reproducible** | Anyone gets the same build; commands are explicit | build script/target, lockfile, test suite or test command |
-| **L3 Guarded** | Style and quality are enforced, not just possible | linter config, CI, no committed secrets |
-| **L4 Agent-legible** | An agent can orient and find work unaided | agent guide (`AGENTS.md`/`CLAUDE.md`), issue/PR/contribution templates, config/env contract |
-| **L5 Autonomous** | The repo trusts machine verdicts enough to merge | devcontainer/Docker/Nix, pre-commit hooks, `CODEOWNERS` |
-
-Pillars span the ladder: Build, Docs, Testing, Style/Validation, Dev-env,
-Observability, Security, Task-discovery.
-
-## API
-
-| Export | Purpose |
-|--------|---------|
-| `scoreRepo(fs, opts?)` | Score a repo; returns a `ReadinessReport`. |
-| `rollup(reports)` | Portfolio view: floored average level + `pctToNext` per repo. |
-| `ReportStore(path)` | Append-only JSONL store of reports (`save`, `list`). |
-| `CRITERIA`, `LEVELS` | The criterion set and the ordered level list. |
-| `detectLanguages(fs)`, `discoverApps(fs)` | Manifest-based language/app detection. |
-| `MemoryRepoFS`, `NodeRepoFS`, `walk` | Filesystem abstraction over fixtures or a real checkout. |
-
-## Development
-
-```sh
-bun install
-bun test          # run the suite
-bun run typecheck # tsc --noEmit
-```
-
-## License
-
-Apache-2.0 © Vlad Bordei <bordeivlad@gmail.com>
+---
+Apache-2.0 · Vlad Bordei <vlad@vollko.com> · https://github.com/p-vbordei
